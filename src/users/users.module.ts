@@ -12,5 +12,6 @@ import { Order } from '../orders/entities/order.entity.js';
   imports:[TypeOrmModule.forFeature([User, Address, Assintant,UserRole,Order])],
   controllers: [UsersController],
   providers: [UsersService],
+  exports: [UsersService],
 })
 export class UsersModule {}

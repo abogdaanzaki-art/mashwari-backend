@@ -31,6 +31,10 @@ export class UsersService {
     return this.userrepository.find();
   }
 
+  async findEntityById(id: number) {
+    return this.userrepository.findOne({ where: { id } });
+  }
+
   async findOne(id: number) {
     const user = await this.userrepository.findOne({where:{id}, relations:{userRoles:true}});
     if(!user){throw new NotFoundException('User not found');
