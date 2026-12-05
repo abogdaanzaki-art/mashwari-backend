@@ -43,12 +43,16 @@ export class AddressService {
   };
 }
 
-  findAll() {
-    return this.addressRepository.find();
+  findAll(userId: number) {
+    return this.addressRepository.find({
+      where: { user: { id: userId } },
+    });
   }
 
-  async findOne(id: number) {
-    const address = await this.addressRepository.findOne({ where: { id } });
+  async findOne(id: number, userId: number) {
+    const address = await this.addressRepository.findOne({
+      where: { id, user: { id: userId } },
+    });
     if (!address) {
       throw new NotFoundException('Address not found');
     }

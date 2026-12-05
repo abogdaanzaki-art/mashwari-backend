@@ -1,7 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateConversationDto } from './dto/create-conversation.dto.js';
-import { UpdateConversationDto } from './dto/update-conversation.dto.js';
-import { Repository } from 'typeorm/browser/repository/Repository.js';
+import { Repository } from 'typeorm';
 import { Conversation } from './entities/conversation.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 
@@ -11,9 +9,6 @@ export class ConversationService {
     @InjectRepository(Conversation)
     private readonly conversationRepository: Repository<Conversation>,
   ) {}
-  create(createConversationDto: CreateConversationDto) {
-    return 'This action adds a new conversation';
-  }
 
     async findAll(userId: number) {
 
@@ -92,13 +87,5 @@ export class ConversationService {
     }
 
     return conversation;
-  }
-
-  update(id: number, updateConversationDto: UpdateConversationDto) {
-    return `This action updates a #${id} conversation`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} conversation`;
   }
 }

@@ -21,6 +21,7 @@ export class AssignmentController {
     return this.assignmentService.findAll();
   }
 
+  @Roles('ASSISTANT')
   @Get('mine')
   findMine(@Req() req: AuthenticatedRequest) {
     return this.assignmentService.findMine(req.user.id);
@@ -47,6 +48,7 @@ export class AssignmentController {
     return this.assignmentService.remove(id);
   }
 
+  @Roles('ASSISTANT')
   @Patch(':id/accept')
   accept(
     @Param('id', ParseIntPipe) id: number,
@@ -55,6 +57,7 @@ export class AssignmentController {
     return this.assignmentService.acceptForAuthenticatedUser(id, req.user.id);
   }
 
+  @Roles('ASSISTANT')
   @Patch(':id/reject')
   reject(
     @Param('id', ParseIntPipe) id: number,

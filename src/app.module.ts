@@ -22,22 +22,26 @@ import { SystemSettingModule } from './system-setting/system-setting.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
 import { RolesGuard } from './auth/roles.guard.js';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [ConfigModule.forRoot({
     isGlobal: true,
-  }),TypeOrmModule.forRoot({
-    type: 'mysql',
-      host: process.env.DB_HOST ?? 'localhost',
-      port: Number(process.env.DB_PORT ?? 3306),
-      username: process.env.DB_USERNAME ?? 'root',
-      password: process.env.DB_PASSWORD ?? 'root',
-      database: process.env.DB_NAME ?? 'mashwari_db',
+  }), TypeOrmModule.forRootAsync({
+    imports: [ConfigModule],
+    inject: [ConfigService],
+    useFactory: (configService: ConfigService) => ({
+      type: 'mysql' as const,
+      host: configService.getOrThrow<string>('DB_HOST'),
+      port: configService.get<number>('DB_PORT') ?? 3306,
+      username: configService.getOrThrow<string>('DB_USERNAME'),
+      password: configService.getOrThrow<string>('DB_PASSWORD'),
+      database: configService.getOrThrow<string>('DB_NAME'),
       autoLoadEntities: true,
       synchronize: true,
+    }),
   }),
     AuthModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error

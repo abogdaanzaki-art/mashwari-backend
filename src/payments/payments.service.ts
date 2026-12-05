@@ -38,13 +38,26 @@ export class PaymentsService {
   return await this.paymentRepository.save(payment);
 }
 
-  findAll() {
-    return this.paymentRepository.find();
+  findAll(userId: number) {
+    return this.paymentRepository.find({
+      where: {
+        order: { customerId: userId },
+      },
+      relations: {
+        order: true,
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+    });
   }
 
-  findOne(id: number) {
-    const payment = this.paymentRepository.findOne({
-      where: { id },
+  async findOne(id: number, userId: number) {
+    const payment = await this.paymentRepository.findOne({
+      where: {
+        id,
+        order: { customerId: userId },
+      },
       relations: {
         order: true,
       },
@@ -70,7 +83,28 @@ export class PaymentsService {
   }
   return await this.paymentRepository.save(payment);
 }
-  remove(id: number) {
-    return `This action removes a #${id} payment`;
+  async remove(id: number, userId: number) {
+    const payment = await this.paymentRepository.findOne({
+      where: {
+        id,
+        order: { customerId: userId },
+      },
+      relations: {
+        order: true,
+      },
+    });
+    if (!payment) {
+      throw new NotFoundException('Payment not found');
+    }
+    if (payment.order.status !== 'PENDING') {
+      throw new NotFoundException(
+        'Only payments for pending orders can be removed',
+      );
+    }
+    await this.paymentRepository.remove(payment);
+    return {
+      message: 'Payment removed successfully',
+      id,
+    };
   }
 }

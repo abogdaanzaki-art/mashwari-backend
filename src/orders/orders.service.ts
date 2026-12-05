@@ -105,16 +105,30 @@ await this.orderItemRepository.save(orderItems);
   });
 }
 
-  findAll() {
-    return this.orderItemRepository.find();
+  findAll(userId: number) {
+    return this.orderRepository.find({
+      where: { customerId: userId },
+      relations: {
+        items: {
+          service: true,
+          address: true,
+        },
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+    });
   }
 
-  findOne(id: number) {
-    const order = this.orderRepository.findOne({where:{id},relations:{items:true}});
-    if(!order){
+  async findOne(id: number, userId: number) {
+    const order = await this.orderRepository.findOne({
+      where: { id, customerId: userId },
+      relations: { items: true },
+    });
+    if (!order) {
       throw new NotFoundException('Order not found');
     }
-    return order
+    return order;
   }
 
   async update(id: number, userId: number, updateOrderDto: UpdateOrderDto) {

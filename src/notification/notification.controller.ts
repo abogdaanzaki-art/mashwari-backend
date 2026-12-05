@@ -1,24 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, ParseIntPipe, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, ParseIntPipe } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard.js';
 import { NotificationService } from './notification.service.js';
-import { CreateNotificationDto } from './dto/create-notification.dto.js';
 import { UpdateNotificationDto } from './dto/update-notification.dto.js';
 
 @Controller('notification')
 export class NotificationController {
   constructor(private readonly notificationService: NotificationService) {}
 
-  //@Post()
- // create(@Body() createNotificationDto: CreateNotificationDto) {
-  //  return this.notificationService.create(createNotificationDto);
-  //}
-
- @Get()
-findAll(
-  @Req() req: AuthenticatedRequest,
-) {
-  return this.notificationService.findAll(req.user.id);
-}
+  @Get()
+  findAll(
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.notificationService.findAll(req.user.id);
+  }
 
   @Get(':id')
   findOne(
@@ -27,7 +21,8 @@ findAll(
   ) {
     return this.notificationService.findOneOwned(id, req.user.id);
   }
-    @Patch(':id/read')
+
+  @Patch(':id/read')
   markAsRead(
     @Param('id', ParseIntPipe) id: number,
     @Req() req: AuthenticatedRequest,

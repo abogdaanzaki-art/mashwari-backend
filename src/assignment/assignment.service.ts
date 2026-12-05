@@ -3,7 +3,7 @@ import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Assignment, AssignmentType } from './entities/assignment.entity.js';
-import { Repository } from 'typeorm/browser/repository/Repository.js';
+import { Repository } from 'typeorm';
 import { Assintant } from '../assintant/entities/assintant.entity.js';
 import { OrderItem } from '../orders/entities/order-item.entity.js';
 import { UserVerificationStatus } from '../users/entities/user.entity.js';

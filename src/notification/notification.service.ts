@@ -32,15 +32,6 @@ async findAll(userId: number) {
     .getMany();
 }
 
-  findOne(id: number) {
-    return `This action returns a #${id} notification`;
-  }  update(id: number, updateNotificationDto: UpdateNotificationDto) {
-    return `This action updates a #${id} notification`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} notification`;
-  }
   async findOneOwned(id: number, userId: number) {
     const notification = await this.notificationRepository.findOne({
       where: {

@@ -1,10 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateMessageDto } from './dto/create-message.dto.js';
-import { UpdateMessageDto } from './dto/update-message.dto.js';
-import { Repository } from 'typeorm/browser/repository/Repository.js';
+import { Repository } from 'typeorm';
 import { Conversation } from '../conversation/entities/conversation.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Message, MessageType } from './entities/message.entity.js';
+import type { CreateMessageDto } from './dto/create-message.dto.js';
 
 @Injectable()
 export class MessageService {
@@ -122,15 +121,49 @@ async create(userId: number, createMessageDto: CreateMessageDto) {
   });
 }
 
-  findOne(id: number) {
-    return `This action returns a #${id} message`;
+  async findOne(id: number, userId: number) {
+  const message = await this.messageRepository.findOne({
+    where: [
+      {
+        id,
+        conversation: {
+          assignment: {
+            orderitem: {
+              order: { customerId: userId },
+            },
+          },
+        },
+      },
+      {
+        id,
+        conversation: {
+          assignment: {
+            assistant: {
+              user: { id: userId },
+            },
+          },
+        },
+      },
+    ],
+    relations: {
+      sender: true,
+    },
+    select: {
+      id: true,
+      type: true,
+      content: true,
+      attachmentUrl: true,
+      createdAt: true,
+      sender: {
+        id: true,
+        name: true,
+        profileImage: true,
+      },
+    },
+  });
+  if (!message) {
+    throw new NotFoundException('Message not found');
   }
-
-  update(id: number, updateMessageDto: UpdateMessageDto) {
-    return `This action updates a #${id} message`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} message`;
-  }
+  return message;
+}
 }

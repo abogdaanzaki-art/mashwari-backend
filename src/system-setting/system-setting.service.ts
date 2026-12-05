@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateSystemSettingDto } from './dto/create-system-setting.dto.js';
 import { UpdateSystemSettingDto } from './dto/update-system-setting.dto.js';
-import { Repository } from 'typeorm/browser/repository/Repository.js';
+import { Repository } from 'typeorm';
 import { SystemSetting } from './entities/system-setting.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 
@@ -34,10 +34,6 @@ async create(createSystemSettingDto: CreateSystemSettingDto) {
   // 3. حفظ الإعدادات
   return await this.systemSettingRepository.save(setting);
 }
-
-  findAll() {
-    return `This action returns all systemSetting`;
-  }
 
 async findOne() {
   const settings = await this.systemSettingRepository.find({
@@ -76,7 +72,18 @@ async update(updateSystemSettingDto: UpdateSystemSettingDto) {
   // 5. حفظ التعديلات
   return await this.systemSettingRepository.save(settings);
 }
-  remove(id: number) {
-    return `This action removes a #${id} systemSetting`;
+
+async remove(id: number) {
+  const setting = await this.systemSettingRepository.findOne({
+    where: { id },
+  });
+  if (!setting) {
+    throw new NotFoundException('System settings not found');
   }
+  await this.systemSettingRepository.remove(setting);
+  return {
+    message: 'System settings deleted successfully',
+    id,
+  };
+}
 }

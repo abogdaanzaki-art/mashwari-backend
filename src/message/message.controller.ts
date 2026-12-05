@@ -1,15 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Req, ParseIntPipe } from '@nestjs/common';
+import type { AuthenticatedRequest } from '../auth/jwt-auth.guard.js';
 import { MessageService } from './message.service.js';
 import { CreateMessageDto } from './dto/create-message.dto.js';
-import { UpdateMessageDto } from './dto/update-message.dto.js';
 
 @Controller('message')
 export class MessageController {
   constructor(private readonly messageService: MessageService) {}
 
-   @Post()
+  @Post()
   create(
-    @Req() req: { user: { id: number } },
+    @Req() req: AuthenticatedRequest,
     @Body() createMessageDto: CreateMessageDto,
   ) {
     return this.messageService.create(
@@ -18,10 +18,10 @@ export class MessageController {
     );
   }
 
-    @Get('conversation/:conversationId')
+  @Get('conversation/:conversationId')
   findAll(
     @Param('conversationId', ParseIntPipe) conversationId: number,
-    @Req() req: { user: { id: number } },
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.messageService.findAll(
       conversationId,
@@ -30,17 +30,10 @@ export class MessageController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.messageService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateMessageDto: UpdateMessageDto) {
-    return this.messageService.update(+id, updateMessageDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.messageService.remove(+id);
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.messageService.findOne(id, req.user.id);
   }
 }

@@ -108,6 +108,21 @@ async create(userid: number, createAssintantDto: CreateAssintantDto) {
   return result;
 }
 
+  async findMeByUserId(userId: number) {
+    const assistant = await this.assistantRepository.findOne({
+      where: { user: { id: userId } },
+      relations: {
+        assistantServices: {
+          service: true,
+        },
+      },
+    });
+    if (!assistant) {
+      throw new NotFoundException('Assistant profile not found');
+    }
+    return assistant;
+  }
+
   findAll() {
     return this.assistantRepository.find();
   }
@@ -121,6 +136,16 @@ async create(userid: number, createAssintantDto: CreateAssintantDto) {
     }
     return assistant;
   }
+
+async updateMe(userId: number, updateAssintantDto: UpdateAssintantDto) {
+  const assistant = await this.assistantRepository.findOne({
+    where: { user: { id: userId } },
+  });
+  if (!assistant) {
+    throw new NotFoundException('Assistant profile not found');
+  }
+  return this.update(assistant.id, updateAssintantDto);
+}
 
 async update(id: number, updateAssintantDto: UpdateAssintantDto) {
   const assistant = await this.assistantRepository.findOne({
