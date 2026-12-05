@@ -105,6 +105,27 @@ await this.notificationService.create(assistant.user.id, {
     return this.assignmentRepository.find({});
   }
 
+  async findMine(userId: number) {
+    return this.assignmentRepository.find({
+      where: {
+        assistant: {
+          user: { id: userId },
+        },
+      },
+      relations: {
+        orderitem: {
+          order: true,
+          service: true,
+          address: true,
+        },
+        assistant: true,
+      },
+      order: {
+        offeredAt: 'DESC',
+      },
+    });
+  }
+
   async findOne(id: number) {
     const assignment = await this.assignmentRepository.findOne({ where: { id } });
     if (!assignment) {
@@ -120,6 +141,26 @@ await this.notificationService.create(assistant.user.id, {
   remove(id: number) {
     return `This action removes a #${id} assignment`;
   }
+  async acceptForAuthenticatedUser(id: number, userId: number) {
+    const assistant = await this.assistantRepository.findOne({
+      where: { user: { id: userId } },
+    });
+    if (!assistant) {
+      throw new NotFoundException('Assistant profile not found');
+    }
+    return this.accept(id, assistant.id);
+  }
+
+  async rejectForAuthenticatedUser(id: number, userId: number) {
+    const assistant = await this.assistantRepository.findOne({
+      where: { user: { id: userId } },
+    });
+    if (!assistant) {
+      throw new NotFoundException('Assistant profile not found');
+    }
+    return this.reject(id, assistant.id);
+  }
+
   async accept(id: number, assistantId: number) {
   const assignment = await this.assignmentRepository.findOne({
     where: {
@@ -136,6 +177,17 @@ await this.notificationService.create(assistant.user.id, {
   }
   if (assignment.status !== AssignmentType.OFFERED) {
     throw new NotFoundException('Assignment is not available');
+  }
+  const assistant = await this.assistantRepository.findOne({
+    where: { id: assignment.assistant.id },
+    relations: { user: true },
+  });
+  if (
+    !assistant ||
+    !assistant.isavailable ||
+    assistant.user.verificationStatus !== UserVerificationStatus.VERIFIED
+  ) {
+    throw new NotFoundException('Assistant is not available');
   }
   const acceptedAssignment = await this.assignmentRepository.findOne({
     where: {

@@ -1,4 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Req, ParseIntPipe } from '@nestjs/common';
+import { Roles } from '../auth/roles.decorator.js';
+import type { AuthenticatedRequest } from '../auth/jwt-auth.guard.js';
 import { ComplaintService } from './complaint.service.js';
 import { CreateComplaintDto } from './dto/create-complaint.dto.js';
 import { UpdateComplaintDto } from './dto/update-complaint.dto.js';
@@ -9,7 +11,7 @@ export class ComplaintController {
 
 @Post()
 create(
-  @Req() req: { user: { id: number } },
+  @Req() req: AuthenticatedRequest,
   @Body() createComplaintDto: CreateComplaintDto,
 ) {
   return this.complaintService.create(
@@ -20,10 +22,16 @@ create(
 
   @Get()
 findAll(
-  @Req() req: { user: { id: number } },
+  @Req() req: AuthenticatedRequest,
 ) {
   return this.complaintService.findAll(req.user.id);
 }
+
+  @Roles('ADMIN')
+  @Get('all')
+  findAllAdmin() {
+    return this.complaintService.findAllAdmin();
+  }
 
 
   @Get(':id')
@@ -31,7 +39,8 @@ findAll(
     return this.complaintService.findOne(+id);
   }
 
-@Patch(':id')
+@Roles('ADMIN')
+  @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateComplaintDto: UpdateComplaintDto,
@@ -39,6 +48,7 @@ findAll(
     return this.complaintService.update(id,updateComplaintDto);
   }
 
+  @Roles('ADMIN')
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.complaintService.remove(id);

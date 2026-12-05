@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, ParseIntPipe, NotFoundException } from '@nestjs/common';
+import type { AuthenticatedRequest } from '../auth/jwt-auth.guard.js';
 import { NotificationService } from './notification.service.js';
 import { CreateNotificationDto } from './dto/create-notification.dto.js';
 import { UpdateNotificationDto } from './dto/update-notification.dto.js';
@@ -14,19 +15,22 @@ export class NotificationController {
 
  @Get()
 findAll(
-  @Req() req: { user: { id: number } },
+  @Req() req: AuthenticatedRequest,
 ) {
   return this.notificationService.findAll(req.user.id);
 }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.notificationService.findOne(+id);
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.notificationService.findOneOwned(id, req.user.id);
   }
     @Patch(':id/read')
   markAsRead(
     @Param('id', ParseIntPipe) id: number,
-    @Req() req: { user: { id: number } },
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.notificationService.markAsRead(
       id,
@@ -35,12 +39,19 @@ findAll(
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateNotificationDto: UpdateNotificationDto) {
-    return this.notificationService.update(+id, updateNotificationDto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthenticatedRequest,
+    @Body() updateNotificationDto: UpdateNotificationDto,
+  ) {
+    return this.notificationService.updateOwned(id, req.user.id, updateNotificationDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.notificationService.remove(+id);
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.notificationService.removeOwned(id, req.user.id);
   }
 }

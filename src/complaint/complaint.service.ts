@@ -58,6 +58,15 @@ export class ComplaintService {
   });
 }
 
+ async findAllAdmin() {
+  return await this.complaintRepository.find({
+    relations: {
+      order: true,
+      user: true,
+    },
+  });
+}
+
   findOne(id: number) {
     return `This action returns a #${id} complaint`;
   }

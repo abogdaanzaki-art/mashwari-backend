@@ -34,15 +34,40 @@ async findAll(userId: number) {
 
   findOne(id: number) {
     return `This action returns a #${id} notification`;
-  }
-
-  update(id: number, updateNotificationDto: UpdateNotificationDto) {
+  }  update(id: number, updateNotificationDto: UpdateNotificationDto) {
     return `This action updates a #${id} notification`;
   }
 
   remove(id: number) {
     return `This action removes a #${id} notification`;
   }
+  async findOneOwned(id: number, userId: number) {
+    const notification = await this.notificationRepository.findOne({
+      where: {
+        id,
+        user: { id: userId },
+      },
+    });
+    if (!notification) {
+      throw new NotFoundException('Notification not found');
+    }
+    return notification;
+  }
+
+  async updateOwned(id: number, userId: number, updateNotificationDto: UpdateNotificationDto) {
+    const notification = await this.findOneOwned(id, userId);
+    if (updateNotificationDto.isRead !== undefined) {
+      notification.isRead = updateNotificationDto.isRead;
+    }
+    return await this.notificationRepository.save(notification);
+  }
+
+  async removeOwned(id: number, userId: number) {
+    const notification = await this.findOneOwned(id, userId);
+    await this.notificationRepository.remove(notification);
+    return { message: 'Notification deleted successfully', id };
+  }
+
   async markAsRead(id: number, userId: number) {
   const notification = await this.notificationRepository.findOne({
     where: {
