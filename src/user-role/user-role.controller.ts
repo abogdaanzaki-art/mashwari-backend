@@ -1,8 +1,10 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Roles as RolesDecorator } from '../auth/roles.decorator.js';
 import { UserRoleService } from './user-role.service.js';
 import { CreateUserRoleDto } from './dto/create-user-role.dto.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 
+@RolesDecorator('ADMIN')
 @Controller('user-role')
 export class UserRoleController {
   constructor(private readonly userRoleService: UserRoleService) {}

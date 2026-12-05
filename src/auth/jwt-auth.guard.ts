@@ -3,14 +3,15 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
-import { JwtPayload } from './auth.service.js';
-import { UsersService } from '../users/users.service.js';
+import { AuthService, JwtPayload } from './auth.service.js';
+import { UserVerificationStatus } from '../users/entities/user.entity.js';
 
 export interface AuthenticatedRequest extends Request {
   user: {
     id: number;
     email: string;
     roles: string[];
+    verificationStatus: UserVerificationStatus;
   };
 }
 
@@ -19,7 +20,7 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly reflector: Reflector,
-    private readonly usersService: UsersService,
+    private readonly authService: AuthService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -42,14 +43,13 @@ export class JwtAuthGuard implements CanActivate {
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
     }
-    const user = await this.usersService.findEntityById(payload.sub);
-    if (!user || !user.isactive) {
-      throw new UnauthorizedException('User not found or inactive');
-    }
+    const user = await this.authService.verifyUser(payload.sub);
+    const roles = await this.authService.loadUserRoles(user.id);
     request.user = {
       id: user.id,
       email: user.email,
-      roles: payload.roles ?? [],
+      roles,
+      verificationStatus: user.verificationStatus,
     };
     return true;
   }
