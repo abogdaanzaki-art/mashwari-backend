@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Req } from '@nestjs/common';
 import { Roles as RolesDecorator } from '../auth/roles.decorator.js';
+import type { AuthenticatedRequest } from '../auth/jwt-auth.guard.js';
 import { UserRoleService } from './user-role.service.js';
 import { CreateUserRoleDto } from './dto/create-user-role.dto.js';
-import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 
 @RolesDecorator('ADMIN')
 @Controller('user-role')
@@ -10,8 +10,11 @@ export class UserRoleController {
   constructor(private readonly userRoleService: UserRoleService) {}
 
   @Post()
-  create(@Body() createUserRoleDto: CreateUserRoleDto) {
-    return this.userRoleService.create(createUserRoleDto);
+  create(
+    @Req() req: AuthenticatedRequest,
+    @Body() createUserRoleDto: CreateUserRoleDto,
+  ) {
+    return this.userRoleService.create(req.user.id, createUserRoleDto);
   }
 
   @Get()
@@ -19,18 +22,20 @@ export class UserRoleController {
     return this.userRoleService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userRoleService.findOne(+id);
+  @Get(':userId/:roleId')
+  findOne(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('roleId', ParseIntPipe) roleId: number,
+  ) {
+    return this.userRoleService.findOne(userId, roleId);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserRoleDto: UpdateUserRoleDto) {
-    return this.userRoleService.update(+id, updateUserRoleDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userRoleService.remove(+id);
+  @Delete(':userId/:roleId')
+  remove(
+    @Req() req: AuthenticatedRequest,
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('roleId', ParseIntPipe) roleId: number,
+  ) {
+    return this.userRoleService.remove(req.user.id, userId, roleId);
   }
 }

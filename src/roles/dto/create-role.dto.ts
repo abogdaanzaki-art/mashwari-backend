@@ -1,1 +1,20 @@
-export class CreateRoleDto {}
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+  Min,
+} from 'class-validator';
+
+export class CreateRoleDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(50)
+  name!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  description?: string;
+}
